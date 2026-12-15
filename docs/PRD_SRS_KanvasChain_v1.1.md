@@ -3,11 +3,24 @@
 | Atribut Dokumen | Detail |
 | :--- | :--- |
 | **Nama Produk** | **KanvasChain** — Decentralized Artwork Copyright & Proof of Existence dApp |
+| **Mata Kuliah** | Blockchain |
 | **Versi Dokumen** | `1.1` — Revised MVP Specification (Revisi dari `v1.0`) |
 | **Tanggal** | `2026-12-15` |
 | **Status** | `Ready for Implementation` |
 | **Target Jaringan** | Hardhat Localhost (`Chain ID: 31337`) & Ethereum Sepolia Testnet (`Chain ID: 11155111`) |
 | **Tech Stack Terkunci** | Solidity `^0.8.20` (`0.8.24`), Hardhat `v2` (`^2.22.x`), React `19.x` (Vite `6.x`), Tailwind CSS `v4`, Ethers.js `v6`, Web Crypto API, Pinata Legacy Pinning API (`pinFileToIPFS`) |
+
+### Tim Penyusun
+
+| No | Nama | NIM |
+| :--- | :--- | :--- |
+| 1 | Naufal Khalifanny A | `20230140067` |
+| 2 | Fazilatun Nisa Muslimah | `20250140119` |
+| 3 | Haniefull Geofary J.S | `20230140074` |
+| 4 | Arif Wicaksono | `20230140019` |
+| 5 | Muhammad Irsyad Rahmad M | `20230140227` |
+| 6 | Andhika Prima Hutama | `20230140239` |
+| 7 | Muhammad Rafi Ramadhan Kartika | `20230140138` |
 
 ### Ringkasan Perubahan dari v1.0 ke v1.1
 
