@@ -1,14 +1,15 @@
-# Product Requirements Document (PRD) & Software Requirements Specification (SRS) — KanvasChain
+# Product Requirements Document (PRD) & Software Requirements Specification (SRS) — KanvasChain: Sistem Proof of Existence dan Verifikasi Keaslian Karya Lukis Berbasis Blockchain
 
 | Atribut Dokumen | Detail |
 | :--- | :--- |
-| **Nama Produk** | **KanvasChain** — Decentralized Artwork Copyright & Proof of Existence dApp |
+| **Judul Project** | **KanvasChain: Sistem Proof of Existence dan Verifikasi Keaslian Karya Lukis Berbasis Blockchain** |
+| **Nama Produk** | **KanvasChain** — Proof of Existence & Artwork Authenticity Verification dApp |
 | **Mata Kuliah** | Blockchain |
-| **Versi Dokumen** | `1.1` — Revised MVP Specification (Revisi dari `v1.0`) |
+| **Versi Dokumen** | `1.2` — Revised MVP Specification (Revisi dari `v1.1`) |
 | **Tanggal** | `2026-12-15` |
 | **Status** | `Ready for Implementation` |
 | **Target Jaringan** | Hardhat Localhost (`Chain ID: 31337`) & Ethereum Sepolia Testnet (`Chain ID: 11155111`) |
-| **Tech Stack Terkunci** | Solidity `^0.8.20` (`0.8.24`), Hardhat `v2` (`^2.22.x`), React `19.x` (Vite `6.x`), Tailwind CSS `v4`, Ethers.js `v6`, Web Crypto API, Pinata Legacy Pinning API (`pinFileToIPFS`) |
+| **Tech Stack Terkunci** | Node.js `22.x` LTS, Solidity `^0.8.20` (`0.8.24`), Hardhat `v2` (`^2.22.x`), React `19.x` (Vite `6.x`), Tailwind CSS `v4`, Ethers.js `v6`, Web Crypto API, Pinata Legacy Pinning API (`pinFileToIPFS`) |
 
 ### Tim Penyusun
 
@@ -21,6 +22,15 @@
 | 5 | Muhammad Irsyad Rahmad M | `20230140227` |
 | 6 | Andhika Prima Hutama | `20230140239` |
 | 7 | Muhammad Rafi Ramadhan Kartika | `20230140138` |
+
+### Ringkasan Perubahan dari v1.1 ke v1.2
+
+| Area | Perbaikan pada v1.2 |
+| :--- | :--- |
+| **Judul & Positioning** | Judul project diubah menjadi **"KanvasChain: Sistem Proof of Existence dan Verifikasi Keaslian Karya Lukis Berbasis Blockchain"**. Fokus produk dipertegas pada **pembuktian keberadaan file dan verifikasi keasliannya oleh publik**, bukan pada pengelolaan hak cipta, lisensi, atau royalti. Ditambahkan bagian **1.7 Klaim Sistem & Batasan Klaim**. |
+| **Status Verifikasi yang Akurat** | Badge `"Verified Original"` diganti menjadi **`"Registered"`** beserta keterangan *"Terdaftar sejak <tanggal> oleh <owner>"* dan disclaimer bahwa status ini bukan bukti hukum kepemilikan hak cipta. |
+| **Risiko Keamanan Baru** | Menambahkan risiko **front-running** transaksi di mempool, **pendaftar pertama belum tentu pembuat asli** (`artistName` diisi bebas), dan **file asli bersifat publik di IPFS** ke Matriks Risiko. Pola *commit-reveal* dan sertifikat QR ditambahkan ke Future Roadmap. |
+| **Lingkungan & Dokumen** | Node.js dinaikkan ke `22.x` LTS (Node.js 20 sudah *end-of-life* sejak April 2026), perintah inisialisasi Vite dikunci ke versi mayor `6`, dan struktur folder `docs/` disesuaikan dengan isi repository. |
 
 ### Ringkasan Perubahan dari v1.0 ke v1.1
 
@@ -37,7 +47,7 @@
 
 ## Ringkasan Eksekutif
 
-**KanvasChain** adalah aplikasi terdesentralisasi (*decentralized application* / dApp) Web3 yang dirancang khusus untuk **registrasi hak cipta awal (*Copyright Registration*)** dan **pembuktian keberadaan (*Proof of Existence*)** bagi karya seni lukisan dan karya seni visual digital. Sistem ini menggabungkan arsitektur *hybrid*:
+**KanvasChain** adalah aplikasi terdesentralisasi (*decentralized application* / dApp) Web3 yang dirancang khusus untuk **pembuktian keberadaan (*Proof of Existence*)** dan **verifikasi keaslian (*Authenticity Verification*)** file karya seni lukisan dan karya seni visual digital. Sistem mencatat bahwa sebuah file karya **sudah ada dan didaftarkan oleh wallet tertentu pada waktu tertentu**, lalu memungkinkan **siapa pun** memeriksa keaslian file tersebut secara gratis tanpa wallet. Sistem ini menggabungkan arsitektur *hybrid*:
 
 1. **Client-Side Cryptographic Hashing:** File gambar asli di-hash secara lokal di browser menggunakan `crypto.subtle.digest('SHA-256', arrayBuffer)` untuk menghasilkan sidik jari digital unik (`bytes32`) tanpa membocorkan atau mengunggah file saat proses verifikasi.
 2. **Off-Chain Decentralized Storage (IPFS via Pinata):** File gambar diunggah ke jaringan IPFS melalui Pinata Legacy Pinning REST API (`https://api.pinata.cloud/pinning/pinFileToIPFS`) saat registrasi untuk memperoleh `IpfsHash` (CID) sebagai media pratinjau (*preview*) yang terdesentralisasi.
@@ -54,7 +64,7 @@ Dokumen ini menyatukan **PRD** (fokus pada masalah, pengguna, nilai bisnis, dan 
 Seniman lukis tradisional (yang mendigitalisasi karyanya) maupun seniman lukis digital menghadapi tiga tantangan utama terkait perlindungan karya:
 
 1. **Risiko Plagiarisme & Klaim Kepemilikan Sepihak:** Karya seni yang dipublikasikan secara daring mudah diduplikasi dan diklaim ulang oleh pihak lain tanpa bukti kriptografis yang kuat mengenai siapa yang pertama kali memiliki file asli tersebut pada waktu tertentu.
-2. **Proses Registrasi Konvensional yang Lambat dan Terpusat:** Lembaga hak cipta konvensional membutuhkan proses administratif yang memakan waktu, biaya berulang, dan bergantung pada otoritas terpusat (*single point of failure*).
+2. **Verifikasi Keaslian yang Sulit Dilakukan Publik:** Kolektor, galeri, atau kurator umumnya harus bergantung pada pernyataan seniman atau pihak ketiga terpusat untuk memastikan sebuah file karya adalah file asli. Pencatatan konvensional juga membutuhkan proses administratif yang memakan waktu dan bergantung pada otoritas terpusat (*single point of failure*), sehingga tidak praktis untuk sekadar membuktikan bahwa suatu file sudah ada pada waktu tertentu.
 3. **Keterbatasan Biaya Penyimpanan On-Chain:** Menyimpan file gambar beresolusi tinggi langsung di jaringan Ethereum sangat tidak ekonomis (*gas fee* sangat mahal). Oleh karena itu, diperlukan mekanisme yang menyimpan **bukti kriptografis (hash SHA-256)** secara *on-chain* dan **media gambar** secara *off-chain* terdesentralisasi (IPFS).
 
 ## 1.2 Visi Produk & Solusi yang Diusulkan
@@ -70,8 +80,8 @@ Seniman lukis tradisional (yang mendigitalisasi karyanya) maupun seniman lukis d
 
 | Persona | Peran | Tujuan Utama | Kebutuhan Kunci |
 | :--- | :--- | :--- | :--- |
-| **Seniman / Pelukis** (*Artist / Creator*) | Pembuat & pendaftar karya | Membuktikan bahwa dirinya adalah pemilik/pendaftar pertama suatu karya pada waktu tertentu. | Antarmuka unggah yang mudah, transparansi hash SHA-256, status transaksi Web3 yang jelas, retry aman tanpa upload ulang. |
-| **Kolektor / Galeri / Kurator** (*Collector / Verifier*) | Pembeli atau penilai keaslian | Memastikan file lukisan digital atau hasil scan resmi cocok dengan catatan asli di blockchain. | Verifikasi instan **tanpa perlu memasang/menghubungkan wallet**, tampilan `"Verified Original"` beserta perbandingan gambar lokal vs IPFS, metadata & `owner`. |
+| **Seniman / Pelukis** (*Artist / Creator*) | Pembuat & pendaftar karya | Membuktikan bahwa file karyanya sudah ada dan tercatat atas wallet miliknya pada waktu tertentu (*timestamped proof of existence*). | Antarmuka unggah yang mudah, transparansi hash SHA-256, status transaksi Web3 yang jelas, retry aman tanpa upload ulang. |
+| **Kolektor / Galeri / Kurator** (*Collector / Verifier*) | Pembeli atau penilai keaslian | Memastikan file lukisan digital atau hasil scan resmi cocok dengan catatan asli di blockchain. | Verifikasi instan **tanpa perlu memasang/menghubungkan wallet**, tampilan status `"Registered"` (terdaftar sejak kapan dan oleh wallet siapa) beserta perbandingan gambar lokal vs IPFS dan metadata. |
 | **Publik / Auditor** (*Public Registry Viewer*) | Pengunjung & pemerhati seni | Menjelajahi katalog karya yang telah terdaftar secara terbuka dan transparan. | Galeri visual responsif (*card grid*) yang langsung dapat dibuka tanpa wallet, urutan terbaru di atas, modal pratinjau penuh, dan tautan verifikasi explorer. |
 
 ## 1.4 User Stories & Kriteria Penerimaan Ringkas
@@ -80,14 +90,14 @@ Seniman lukis tradisional (yang mendigitalisasi karyanya) maupun seniman lukis d
 | :--- | :--- | :--- | :--- | :--- |
 | **US-01** | Seniman | Menghubungkan dan memutuskan wallet MetaMask saya | Saya dapat menandatangani transaksi registrasi menggunakan identitas blockchain saya. | Alamat wallet (terpotong) dan jaringan aktif tampil di header; tombol disconnect memutus state dan tidak auto-reconnect setelah refresh. |
 | **US-02** | Seniman | Mengunggah gambar lukisan dan melihat pratinjau serta hash SHA-256 secara real-time | Saya yakin file yang benar telah dipilih sebelum dikirim ke IPFS dan blockchain. | Drag-and-drop menerima `.jpg`/`.jpeg`, `.png`, `.webp` (`<= 10 MB`); hash 64-karakter hex (`0x...`) muncul otomatis. |
-| **US-03** | Seniman | Mendaftarkan karya dengan judul, nama seniman, medium, dan tahun pembuatan dalam alur 2-langkah | File tersimpan di Pinata IPFS dan bukti hak ciptanya tercatat permanen di Ethereum. | Step 1 mengembalikan `ipfsCid` (di-cache untuk retry); Step 2 mengeksekusi `registerArtwork` dan menampilkan konfirmasi sukses beserta tautan `txHash` & `ipfsCid`. |
-| **US-04** | Seniman / Sistem | Sistem menolak pendaftaran jika file yang sama persis sudah pernah terdaftar | Tidak ada klaim hak cipta duplikat atas karya yang sama dan tidak ada upload sia-sia ke IPFS. | Pre-check menolak sebelum upload IPFS; smart contract tetap melakukan *revert* (`ArtworkAlreadyRegistered`) untuk `_imageHash` yang sudah ada. |
-| **US-05** | Kolektor / Kurator | Memverifikasi keaslian file gambar tanpa mengunggahnya ke IPFS, tanpa membayar gas, dan tanpa MetaMask | Privasi file terjaga dan proses pengecekan berlangsung instan, gratis, serta terbuka untuk semua browser. | Tab **Verify Authenticity** menghitung SHA-256 lokal, memanggil `verifyArtwork` via provider read-only, dan menampilkan `"Verified Original"` (plus perbandingan pratinjau lokal vs IPFS) atau `"Not Registered"`. |
+| **US-03** | Seniman | Mendaftarkan karya dengan judul, nama seniman, medium, dan tahun pembuatan dalam alur 2-langkah | File tersimpan di Pinata IPFS dan bukti keberadaannya (hash + waktu + wallet pendaftar) tercatat permanen di Ethereum. | Step 1 mengembalikan `ipfsCid` (di-cache untuk retry); Step 2 mengeksekusi `registerArtwork` dan menampilkan konfirmasi sukses beserta tautan `txHash` & `ipfsCid`. |
+| **US-04** | Seniman / Sistem | Sistem menolak pendaftaran jika file yang sama persis sudah pernah terdaftar | Tidak ada catatan ganda atas file yang sama dan tidak ada upload sia-sia ke IPFS. | Pre-check menolak sebelum upload IPFS; smart contract tetap melakukan *revert* (`ArtworkAlreadyRegistered`) untuk `_imageHash` yang sudah ada. |
+| **US-05** | Kolektor / Kurator | Memverifikasi keaslian file gambar tanpa mengunggahnya ke IPFS, tanpa membayar gas, dan tanpa MetaMask | Privasi file terjaga dan proses pengecekan berlangsung instan, gratis, serta terbuka untuk semua browser. | Tab **Verify Authenticity** menghitung SHA-256 lokal, memanggil `verifyArtwork` via provider read-only, dan menampilkan `"Registered"` (plus waktu registrasi, `owner`, dan perbandingan pratinjau lokal vs IPFS) atau `"Not Registered"`. |
 | **US-06** | Publik | Melihat seluruh daftar karya yang telah terdaftar dalam tampilan galeri dan membuka detail penuhnya | Saya dapat meninjau rekam jejak karya secara terbuka bahkan tanpa memasang wallet. | Tab **Public Registry** memuat karya terbaru di atas via provider read-only, merender grid kartu, dan menyediakan modal detail/lightbox. |
 
 ## 1.5 Ruang Lingkup Produk (Scope & Out-of-Scope)
 
-### In-Scope (MVP v1.1)
+### In-Scope (MVP v1.2)
 - Struktur monorepo terpisah: `/contracts` (Hardhat v2 + Solidity `0.8.24`) dan `/frontend` (React 19 + Vite 6 + Tailwind CSS v4 + Ethers.js v6).
 - Konfigurasi jaringan Hardhat lokal (`localhost`, `31337`) dan Ethereum Sepolia testnet (`sepolia`, `11155111`).
 - Smart contract `KanvasChain.sol` dengan struct `Artwork` teroptimasi (*storage packing*), Custom Errors, validasi panjang string & rentang tahun, mapping `artworks`, array `artworkHashes`, event `ArtworkRegistered` lengkap, serta fungsi `registerArtwork`, `verifyArtwork`, `getAllArtworks`, `getArtworkCount`, dan `getArtworks(offset, limit)`.
@@ -99,8 +109,11 @@ Seniman lukis tradisional (yang mendigitalisasi karyanya) maupun seniman lukis d
 - Dokumentasi konfigurasi, *troubleshooting* nonce Hardhat, dan panduan menjalankan proyek di `README.md`.
 
 ### Out-of-Scope (Future Roadmap)
-- Minting NFT standar ERC-721 / ERC-1155, royalti, dan fitur jual-beli (*marketplace*).
+- **Manajemen hak cipta** (lisensi, izin penggunaan, pengalihan hak) dan **sistem royalti** dalam bentuk apa pun. KanvasChain tidak mengelola hak maupun aliran dana; fokusnya hanya pembuktian keberadaan dan verifikasi keaslian file.
+- Minting NFT standar ERC-721 / ERC-1155 dan fitur jual-beli (*marketplace*).
 - Transfer kepemilikan karya atau pembatalan/penghapusan (*revocation*) catatan registrasi.
+- Mekanisme anti *front-running* berbasis **commit-reveal** (seniman mengirim komitmen `keccak256(imageHash, msg.sender, salt)` terlebih dahulu, lalu membuka data aslinya pada transaksi kedua).
+- **Sertifikat verifikasi** per karya (PDF/gambar) dengan **QR code** yang langsung membuka halaman verifikasi untuk `imageHash` terkait.
 - *Perceptual hashing* (pHash / dHash) untuk mendeteksi gambar yang telah di-crop, di-resize, atau dikompresi ulang.
 - Backend server/proxy khusus untuk menyembunyikan JWT Pinata atau melakukan *indexing* off-chain (The Graph).
 - Integrasi hukum/sertifikasi otomatis dengan lembaga HAKI resmi (mis. DJKI / WIPO).
@@ -115,6 +128,18 @@ Seniman lukis tradisional (yang mendigitalisasi karyanya) maupun seniman lukis d
 | **Efisiensi & Aksesibilitas Verifikasi** | Biaya gas, upload, & ketergantungan wallet pada mode baca | `0` gas fee, `0` request upload Pinata, dan `100%` dapat digunakan tanpa ekstensi MetaMask pada tab **Verify Authenticity** dan **Public Registry**. |
 | **Kualitas Pengujian** | Kelulusan unit test Hardhat | `100%` test case kontrak (`registerArtwork`, duplicate revert, input validation, `verifyArtwork`, `getAllArtworks`, pagination) lulus. |
 | **Kejelasan UX & Retry** | Indikator status 2-langkah & pencegahan double-upload | Pengguna melihat progres tahap aktif; retry Step 2 setelah penolakan MetaMask menghasilkan `0` upload ulang Pinata untuk file yang sama. |
+
+## 1.7 Klaim Sistem & Batasan Klaim
+
+Bagian ini menegaskan apa yang **dibuktikan** dan **tidak dibuktikan** oleh KanvasChain, sekaligus membedakannya dari sistem manajemen hak cipta atau royalti.
+
+| Yang Dibuktikan KanvasChain | Yang **Tidak** Dibuktikan KanvasChain |
+| :--- | :--- |
+| File dengan hash SHA-256 tertentu **sudah ada** paling lambat pada `timestamp` blok registrasi. | Pendaftar adalah **pembuat asli** karya tersebut. |
+| File tersebut didaftarkan oleh wallet `owner` tertentu, dan catatannya tidak dapat diubah atau dihapus. | Kebenaran isi `artistName`, `title`, `medium`, dan `yearCreated` (seluruhnya diisi sendiri oleh pendaftar). |
+| File yang diperiksa **identik byte-per-byte** dengan file yang didaftarkan. | Kepemilikan hak cipta secara hukum, hak lisensi, atau hak atas royalti. |
+
+**Positioning:** KanvasChain **tidak mengelola hak cipta maupun aliran dana (royalti)**. Nilai utamanya ada pada sisi **pembuktian**, yaitu siapa pun (kolektor, galeri, kurator, publik) dapat memeriksa keaslian sebuah file karya dan waktu keberadaannya secara **gratis, tanpa wallet, dan tanpa mengunggah file**.
 
 ---
 
@@ -176,9 +201,8 @@ ProjectAkhirBC/
 │   ├── .env.example                # Template VITE_PINATA_JWT, VITE_PINATA_GATEWAY, VITE_RPC_URL, VITE_DEFAULT_CHAIN_ID
 │   └── package.json
 ├── docs/
-│   ├── PRD_SRS_KanvasChain.md      # Spesifikasi v1.0 (arsip)
-│   ├── PRD_SRS_KanvasChain.pdf     # Ekspor PDF v1.0
-│   └── PRD_SRS_KanvasChain_v1.1.md # Dokumen PRD & SRS revisi terbaru (ini)
+│   ├── PRD_SRS_KanvasChain.pdf     # Ekspor PDF dokumen PRD & SRS versi terbaru
+│   └── PRD_SRS_KanvasChain_v1.2.md # Dokumen PRD & SRS revisi terbaru (ini)
 └── README.md                       # Panduan setup, deployment, & troubleshooting
 ```
 
@@ -186,11 +210,11 @@ ProjectAkhirBC/
 
 | Komponen | Teknologi / Standar | Versi / Detail Terkunci |
 | :--- | :--- | :--- |
-| **Runtime** | Node.js LTS | `v20.x` LTS (minimum `v20.11+`) |
+| **Runtime** | Node.js LTS | `v22.x` LTS (Node.js 20 sudah *end-of-life* sejak April 2026) |
 | **Bahasa Smart Contract** | Solidity | `pragma solidity ^0.8.20;` (compiler di `hardhat.config.js`: `0.8.24`) |
 | **Framework & Testing Blockchain** | Hardhat v2 + Toolbox | `hardhat ^2.22.x`, `@nomicfoundation/hardhat-toolbox ^5.x` |
 | **Jaringan Target** | Hardhat Localhost & Ethereum Sepolia | Chain ID `31337` & `11155111` |
-| **Frontend Framework** | React + Vite | `react ^19.0.0`, `vite ^6.0.0` |
+| **Frontend Framework** | React + Vite | `react ^19.0.0`, `vite ^6.0.0` (inisialisasi wajib dengan `npm create vite@6`, bukan `@latest`, agar versi mayor tidak berubah) |
 | **Styling** | Tailwind CSS | `tailwindcss ^4.0.0` (`@tailwindcss/vite`) — Dark mode gallery + gold/amber |
 | **Web3 Client Library** | Ethers.js | `ethers ^6.13.x` (`JsonRpcProvider`, `BrowserProvider`, `Contract`) |
 | **Hashing Engine** | Browser Web Crypto API | `window.crypto.subtle.digest('SHA-256', arrayBuffer)` |
@@ -271,7 +295,7 @@ sequenceDiagram
         SC-->>UI: "(true, Artwork)"
         UI->>GW: "Fetch gambar dari gateway + artwork.ipfsCid"
         GW-->>UI: "Stream gambar IPFS"
-        UI-->>Verifier: "Tampilkan badge 'Verified Original', perbandingan gambar lokal vs IPFS, metadata, owner, timestamp"
+        UI-->>Verifier: "Tampilkan badge 'Registered' (terdaftar sejak timestamp oleh owner), perbandingan gambar lokal vs IPFS, metadata, & disclaimer"
     else "exists == false"
         SC-->>UI: "(false, empty)"
         UI-->>Verifier: "Tampilkan status 'Not Registered'"
@@ -349,6 +373,7 @@ sequenceDiagram
     - **Step 2 (Blockchain Tx):** Memanggil `registerArtwork(_imageHash, _ipfsCid, _title, _artistName, _medium, _yearCreated)` pada `KanvasChain.sol`.
   - `FR-04.5`: Jika Step 2 ditolak pengguna (`ACTION_REJECTED`) atau gagal karena gas/RPC, tampilkan error yang ramah dan **pertahankan `ipfsCid` di state** selama file tidak diganti sehingga klik **Register** ulang langsung menjalankan Step 2 tanpa mengunggah ulang ke Pinata.
   - `FR-04.6`: Setelah transaksi terkonfirmasi, tampilkan kartu konfirmasi berisi `txHash` (tautan klik ke `https://sepolia.etherscan.io/tx/<txHash>` saat di Sepolia), `ipfsCid` (tautan ke gateway IPFS), dan tombol cepat menuju **Public Registry**.
+  - `FR-04.7`: Sebelum Step 1, tampilkan pemberitahuan bahwa file yang diunggah akan **tersimpan secara publik dan permanen di IPFS** dalam resolusi asli, sehingga dapat dilihat dan diunduh oleh siapa pun.
 
 ### `FR-05` — Halaman / Tab **Verify Authenticity**
 - **Deskripsi:** Halaman publik untuk memeriksa apakah suatu file lukisan sudah terdaftar dan asli.
@@ -357,12 +382,13 @@ sequenceDiagram
   - `FR-05.2`: Memanggil `verifyArtwork(_imageHash)` melalui provider read-only aktif (`BrowserProvider` jika wallet berada di jaringan didukung, selain itu otomatis memakai `JsonRpcProvider`).
   - `FR-05.3`: Menampilkan catatan edukasi ringkas bahwa verifikasi bersifat *exact-byte* (kompresi ulang/resize/crop akan menghasilkan hash berbeda).
   - `FR-05.4`: Jika `exists == true`, tampilkan:
-    - Badge status **`"Verified Original"`** yang menonjol
+    - Badge status **`"Registered"`** yang menonjol, disertai keterangan *"Terdaftar sejak `<tanggal & waktu>` oleh `<owner terpotong>`"*
     - Perbandingan visual **File Lokal Anda** vs **Arsip IPFS Terdaftar** (dimuat via `getIpfsUrls(artwork.ipfsCid)` dengan fallback gateway). Apabila CORS gateway mengizinkan, frontend opsional dapat memverifikasi SHA-256 *blob* IPFS dan menampilkan peringatan jika CID tidak cocok dengan `imageHash`.
     - Metadata lengkap (`Title`, `Artist Name`, `Medium`, `Year Created`)
     - Alamat wallet pendaftar (`owner`, dengan tombol salin dan tautan Sepolia Etherscan jika di `11155111`)
     - Stempel waktu registrasi (`timestamp`) terformat ke tanggal/waktu lokal yang terbaca manusia
   - `FR-05.5`: Jika `exists == false`, tampilkan status **`"Not Registered"`** beserta hash SHA-256 yang dihitung.
+  - `FR-05.6`: Pada hasil `"Registered"`, tampilkan disclaimer singkat: *"Status ini membuktikan bahwa file ini sudah tercatat oleh wallet tersebut pada waktu tersebut. Status ini bukan bukti hukum kepemilikan hak cipta, dan nama seniman diisi sendiri oleh pendaftar."*
 
 ### `FR-06` — Halaman / Tab **Public Registry**
 - **Deskripsi:** Halaman galeri publik yang menampilkan seluruh lukisan terdaftar.
@@ -500,7 +526,8 @@ Urutan field dirancang agar `owner` (20 byte) + `yearCreated` (2 byte) + `timest
 1. Untuk **mendaftar karya**, pengguna memiliki ekstensi MetaMask dan saldo ETH (ETH lokal dari node Hardhat atau Sepolia testnet ETH). Untuk **memverifikasi** dan **melihat galeri**, MetaMask tidak diwajibkan selama `VITE_RPC_URL` aktif.
 2. Pengembang telah menyiapkan akun Pinata (Scoped JWT izin Legacy `pinFileToIPFS` + Dedicated Gateway) pada `frontend/.env`.
 3. Pengujian lokal dijalankan melalui `http://localhost` agar Web Crypto API (`crypto.subtle`) aktif.
-4. **Catatan Pengembangan Lokal (Hardhat Reset):** Setiap kali `npx hardhat node` di-restart, state blockchain lokal ter-reset (kontrak perlu di-deploy ulang) dan pengguna perlu melakukan *Clear activity tab data* / reset nonce akun di MetaMask agar transaksi berikutnya tidak gagal karena *nonce mismatch*.
+4. **Keputusan Desain (File Asli di IPFS):** Untuk MVP, file yang diunggah ke IPFS adalah **file asli resolusi penuh** (bukan versi preview/watermark). Keputusan ini dipilih agar pratinjau IPFS dapat dibandingkan langsung dengan file lokal saat verifikasi dan agar alur registrasi tetap sederhana. Konsekuensinya dijelaskan pada Matriks Risiko.
+5. **Catatan Pengembangan Lokal (Hardhat Reset):** Setiap kali `npx hardhat node` di-restart, state blockchain lokal ter-reset (kontrak perlu di-deploy ulang) dan pengguna perlu melakukan *Clear activity tab data* / reset nonce akun di MetaMask agar transaksi berikutnya tidak gagal karena *nonce mismatch*.
 
 ### Matriks Risiko & Mitigasi
 
@@ -511,6 +538,9 @@ Urutan field dirancang agar `owner` (20 byte) + `yearCreated` (2 byte) + `timest
 | **Orphaned File di IPFS** (Step 1 upload Pinata sukses, lalu user menolak transaksi MetaMask di Step 2) | File tersimpan di Pinata tanpa catatan di blockchain, atau terunggah ganda saat retry. | Sedang | Lakukan *pre-check* `verifyArtwork` sebelum Step 1, cache `ipfsCid` berdasarkan `imageHash` agar retry langsung masuk Step 2 tanpa upload ulang, dan beri peringatan agar user tidak menutup tab sebelum Step 2 selesai. |
 | **Rate Limit (`429`) Public IPFS Gateway** | Thumbnail di **Public Registry** gagal dimuat saat banyak kartu dibuka bersamaan. | Tinggi (bila pakai public gateway) | Gunakan **Dedicated Gateway Pinata** pada `VITE_PINATA_GATEWAY`, aktifkan `loading="lazy"`, dan terapkan fallback otomatis ke gateway lain (`ipfs.io`, `dweb.link`). |
 | **Eksposur `VITE_PINATA_JWT` di Client Bundle** | Token berpotensi disalahgunakan jika aplikasi dipublikasikan ke internet terbuka. | Sedang | Gunakan *Scoped JWT* khusus Legacy `pinFileToIPFS` dengan batas kuota untuk demo/kuliah; rencanakan backend proxy untuk versi produksi. |
+| **Pendaftar Pertama Belum Tentu Pembuat Asli** (siapa pun yang memegang file asli dapat mendaftarkannya lebih dulu; `artistName` diisi bebas) | Status `"Registered"` dapat disalahartikan sebagai bukti kepemilikan hak cipta. | Sedang | Gunakan label `"Registered"` (bukan `"Verified Original"`), tampilkan `owner` dan `timestamp` secara menonjol, sertakan disclaimer `FR-05.6`, dan edukasi seniman untuk mendaftarkan karya **sebelum** file dibagikan ke pihak lain. |
+| **Front-Running Transaksi di Mempool** (transaksi `registerArtwork` yang masih *pending* terlihat publik sehingga `imageHash` dan `ipfsCid` dapat disalin dan didaftarkan lebih dulu dengan gas lebih tinggi) | Penyerang tercatat sebagai `owner` atas file milik seniman. | Rendah (Hardhat lokal) / Sedang (Sepolia) | Untuk MVP, risiko didokumentasikan dan diterima. Mitigasi lanjutan: pola **commit-reveal** pada Future Roadmap. |
+| **File Asli Bersifat Publik di IPFS** (keputusan desain MVP) | Siapa pun dapat mengunduh file asli resolusi penuh; memiliki file yang lolos verifikasi tidak membuktikan orang tersebut adalah pemilik karya. | Tinggi | Tampilkan pemberitahuan `FR-04.7` sebelum upload; tegaskan pada UI bahwa status `"Registered"` merujuk ke wallet `owner`, bukan ke orang yang sedang memeriksa file. Alternatif masa depan: unggah versi preview/watermark ke IPFS sementara hash tetap dihitung dari file asli. |
 | **Pertumbuhan Payload `getAllArtworks()`** | Waktu muat Public Registry melambat jika jumlah karya sangat besar. | Rendah (di MVP) | Batasi panjang string di kontrak (`MAX_*_LENGTH`), gunakan lazy loading gambar, dan sediakan fungsi `getArtworkCount()` + `getArtworks(offset, limit)` sejak v1 agar pagination UI dapat ditambahkan tanpa redeploy kontrak. |
 
 ---
@@ -538,7 +568,7 @@ Urutan field dirancang agar `owner` (20 byte) + `yearCreated` (2 byte) + `timest
 | **TC-FE-03** | Determinisme SHA-256 & validasi file | Upload file `.png`/`.webp` valid (bandingkan dengan `sha256sum` / `Get-FileHash`), lalu coba file `.pdf` dan gambar `> 10 MB` | Hash file valid `100%` identik dengan OS; file `.pdf` dan file `> 10 MB` ditolak sebelum hashing/upload dengan pesan validasi jelas. |
 | **TC-FE-04** | Alur 2-langkah Register Artwork & Retry Aman | Isi form valid, upload gambar, klik Register, **tolak** popup MetaMask di Step 2, lalu klik Register ulang dan **setujui** | Percobaan pertama mengunggah ke Pinata sekali; percobaan kedua **langsung melompat ke Step 2 tanpa memanggil `pinFileToIPFS` lagi**; transaksi sukses & karya tampil paling atas di **Public Registry**. |
 | **TC-FE-05** | Blokir registrasi duplikat di UI | Unggah file yang sama persis dan coba daftarkan ulang | Pre-check mendeteksi duplikat sebelum Step 1 (0 request Pinata) dan menampilkan pesan error jelas. |
-| **TC-FE-06** | Verify Authenticity (Asli vs Diubah 1 Piksel) | Cek file asli di tab **Verify Authenticity**, lalu cek file yang diubah/dikompresi | File asli menampilkan `"Verified Original"`, perbandingan gambar lokal vs IPFS, metadata, `owner`, `timestamp` (0 request `pinFileToIPFS`); file ubahan menampilkan `"Not Registered"`. |
+| **TC-FE-06** | Verify Authenticity (Asli vs Diubah 1 Piksel) | Cek file asli di tab **Verify Authenticity**, lalu cek file yang diubah/dikompresi | File asli menampilkan `"Registered"` beserta keterangan waktu & `owner`, disclaimer, perbandingan gambar lokal vs IPFS, dan metadata (0 request `pinFileToIPFS`); file ubahan menampilkan `"Not Registered"`. |
 | **TC-FE-07** | Public Registry, Lightbox & Fallback Gateway | Buka **Public Registry**, klik satu kartu, uji simulasi kegagalan gateway utama | Kartu urut terbaru di atas; modal lightbox menampilkan gambar utuh, metadata lengkap, & link Etherscan (di Sepolia); gambar jatuh ke fallback gateway / placeholder tanpa broken image. |
 | **TC-FE-08** | Penanganan error operasional | Gunakan JWT Pinata invalid / salah scope / hentikan node RPC | Aplikasi menampilkan notifikasi error informatif yang dapat pulih (*recoverable*) tanpa layar putih (*crash*). |
 
@@ -548,7 +578,7 @@ Urutan field dirancang agar `owner` (20 byte) + `yearCreated` (2 byte) + `timest
 
 Implementasi dieksekusi dalam 4 fase berurutan:
 
-1. **Fase 1 — Inisialisasi `/contracts` & Smart Contract:** Setup proyek Hardhat v2 (`0.8.24`), implementasi `KanvasChain.sol` (storage packing, custom errors, validasi batas panjang & tahun, pagination helper), penulisan unit test `KanvasChain.test.js` (`TC-SC-01` s.d. `TC-SC-07`), dan verifikasi seluruh test lulus.
+1. **Fase 1 — Inisialisasi `/contracts` & Smart Contract:** Pastikan seluruh anggota memakai Node.js `22.x` LTS, lalu setup proyek Hardhat v2 (`0.8.24`), implementasi `KanvasChain.sol` (storage packing, custom errors, validasi batas panjang & tahun, pagination helper), penulisan unit test `KanvasChain.test.js` (`TC-SC-01` s.d. `TC-SC-07`), dan verifikasi seluruh test lulus.
 2. **Fase 2 — Deployment Script Multi-Network & Konfigurasi Jaringan:** Implementasi `scripts/deploy.js` (auto-export ABI + *merge* `deployments[chainId]` ke `/frontend/src/contracts/KanvasChain.json`) serta konfigurasi `hardhat.config.js` untuk `localhost` dan `sepolia`.
 3. **Fase 3 — Inisialisasi `/frontend` & Integrasi Inti:** Setup React 19 + Vite 6 + Tailwind CSS v4 (dark gallery aesthetic + WCAG AA gold button contrast), `Web3Context` dual-provider (`JsonRpcProvider` + `BrowserProvider`), `crypto.subtle` hashing & file validator, `src/utils/pinata.js` (Legacy `pinFileToIPFS` + fallback gateway), `.env.example`, dan 3 halaman utama + modal lightbox.
 4. **Fase 4 — Pengujian E2E Lokal/Sepolia & Dokumentasi `README.md`:** Menjalankan Hardhat node lokal, deploy kontrak, menguji seluruh skenario `TC-FE-01` s.d. `TC-FE-08` (termasuk tanpa MetaMask dan retry Step 2), serta menyusun panduan lengkap + *troubleshooting* reset nonce MetaMask di `README.md`.
